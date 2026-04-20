@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bapi Naskar — Banking & Analytics Professional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & ROOT ===================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --indigo:#4f46e5;--indigo-light:#818cf8;
+  --pink:#ec4899;--pink-light:#f472b6;
+  --cyan:#06b6d4;--cyan-light:#67e8f9;
+  --amber:#f59e0b;--amber-light:#fcd34d;
+  --bg:#09090f;--bg2:#0f0f1a;--bg3:#13131f;
+  --card:#161624;--card2:#1c1c2e;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:rgba(255,255,255,0.07);
+  --glow-indigo:0 0 40px rgba(79,70,229,0.35);
+  --glow-pink:0 0 40px rgba(236,72,153,0.35);
+  --glow-cyan:0 0 40px rgba(6,182,212,0.35);
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  overflow-x:hidden;cursor:none;
+  line-height:1.6;
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--indigo),var(--pink));border-radius:3px}
+
+/* ===================== NOISE OVERLAY ===================== */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:0.4;
+}
+
+/* ===================== CURSOR ===================== */
+#cursor-dot{
+  position:fixed;width:8px;height:8px;
+  background:var(--cyan);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:background 0.2s;
+  box-shadow:0 0 12px var(--cyan),0 0 24px var(--cyan-light);
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1.5px solid rgba(6,182,212,0.6);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.12s ease,width 0.2s,height 0.2s,border-color 0.2s;
+}
+body:hover #cursor-ring{opacity:1}
+
+/* ===================== LOADING SCREEN ===================== */
+#loader{
+  position:fixed;inset:0;background:var(--bg);
+  z-index:10000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:24px;
+  transition:opacity 0.6s ease,visibility 0.6s ease;
+}
+#loader.hidden{opacity:0;visibility:hidden}
+.loader-initials{
+  font-family:'Syne',sans-serif;font-size:72px;font-weight:800;
+  background:linear-gradient(135deg,var(--indigo),var(--pink),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:pulse-scale 1s ease-in-out infinite alternate;
+}
+@keyframes pulse-scale{from{transform:scale(1)}to{transform:scale(1.08)}}
+.loader-bar-wrap{
+  width:240px;height:3px;background:rgba(255,255,255,0.08);
+  border-radius:2px;overflow:hidden;
+}
+.loader-bar{
+  height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--indigo),var(--pink),var(--cyan),var(--amber));
+  background-size:300% 100%;
+  animation:loader-fill 2s ease forwards,gradient-shift 1s linear infinite;
+}
+@keyframes loader-fill{from{width:0}to{width:100%}}
+@keyframes gradient-shift{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.loader-text{
+  font-size:13px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;
+  font-family:'DM Sans',sans-serif;
+}
+
+/* ===================== PARTICLE CANVAS ===================== */
+#particle-canvas{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+}
+
+/* ===================== NAVBAR ===================== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:0 5%;height:70px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(9,9,15,0.7);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transform:translateY(-100%);
+  transition:transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+nav.visible{transform:translateY(0)}
+.nav-logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:20px;
+  background:linear-gradient(90deg,var(--indigo-light),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:-0.5px;
+}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{
+  font-size:13px;font-weight:500;color:var(--text2);
+  text-decoration:none;letter-spacing:0.5px;
+  position:relative;transition:color 0.2s;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-3px;
+  width:0;height:1.5px;
+  background:linear-gradient(90deg,var(--cyan),var(--indigo));
+  transition:width 0.3s ease;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+
+/* ===================== SECTIONS ===================== */
+section{position:relative;z-index:2;padding:100px 8%}
+section:first-of-type{padding-top:160px}
+
+/* ===================== HERO ===================== */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding-top:120px;padding-bottom:60px;
+}
+.hero-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  align-items:center;width:100%;
+}
+.availability-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;border-radius:20px;
+  border:1px solid rgba(6,182,212,0.3);
+  background:rgba(6,182,212,0.08);
+  font-size:12px;font-weight:500;color:var(--cyan);
+  letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:24px;
+}
+.availability-tag::before{
+  content:'';width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);
+  animation:blink 1.4s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.hero-name{
+  font-family:'Syne',sans-serif;font-size:clamp(48px,7vw,86px);
+  font-weight:800;line-height:1.0;letter-spacing:-2px;
+  background:linear-gradient(135deg,#fff 0%,var(--indigo-light) 30%,var(--pink-light) 60%,var(--cyan-light) 100%);
+  background-size:300% 300%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer-name 4s ease infinite;
+  margin-bottom:16px;
+}
+@keyframes shimmer-name{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.hero-subtitle{
+  font-size:clamp(16px,2.5vw,20px);color:var(--text2);
+  font-weight:400;margin-bottom:12px;
+}
+.hero-tagline{
+  font-size:14px;color:var(--text3);line-height:1.7;
+  max-width:480px;margin-bottom:36px;
+}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{
+  padding:13px 28px;border-radius:10px;
+  background:linear-gradient(135deg,var(--indigo),var(--pink));
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  border:none;cursor:none;text-decoration:none;
+  transition:transform 0.2s,box-shadow 0.2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--glow-indigo)}
+.btn-outline{
+  padding:12px 28px;border-radius:10px;
+  border:1px solid rgba(255,255,255,0.15);
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  background:transparent;cursor:none;text-decoration:none;
+  transition:border-color 0.2s,background 0.2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-outline:hover{border-color:var(--cyan);background:rgba(6,182,212,0.06)}
+
+/* HERO CARD */
+.hero-card-wrap{
+  display:flex;justify-content:center;align-items:center;
+  position:relative;
+}
+.hero-card{
+  width:340px;height:420px;border-radius:24px;
+  background:linear-gradient(145deg,var(--card),var(--card2));
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  position:relative;z-index:2;
+  animation:float-card 4s ease-in-out infinite;
+  box-shadow:0 40px 80px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+@keyframes float-card{
+  0%,100%{transform:translateY(0) rotateX(0deg) rotateY(0deg)}
+  25%{transform:translateY(-10px) rotateX(2deg) rotateY(-2deg)}
+  50%{transform:translateY(-14px) rotateX(0deg) rotateY(2deg)}
+  75%{transform:translateY(-6px) rotateX(-1deg) rotateY(-1deg)}
+}
+.hero-avatar{
+  width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,var(--indigo),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;
+  position:relative;
+}
+.spin-ring{
+  position:absolute;width:110px;height:110px;border-radius:50%;
+  border:2px dashed rgba(6,182,212,0.5);
+  animation:spin 8s linear infinite;
+}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.hero-card-name{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:700;
+  color:var(--text);text-align:center;
+}
+.hero-card-role{font-size:13px;color:var(--cyan);text-align:center;letter-spacing:1px;text-transform:uppercase}
+.hero-stats{
+  display:flex;gap:24px;margin-top:8px;
+}
+.stat{text-align:center}
+.stat-num{
+  font-family:'Syne',sans-serif;font-size:24px;font-weight:800;
+  background:linear-gradient(90deg,var(--amber),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px}
+.orb{
+  position:absolute;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,70,229,0.15) 0%,transparent 70%);
+  z-index:1;animation:orb-pulse 3s ease-in-out infinite alternate;
+}
+@keyframes orb-pulse{from{transform:scale(1)}to{transform:scale(1.15)}}
+
+/* ===================== SECTION HEADER ===================== */
+.section-header{margin-bottom:60px;text-align:center}
+.section-tag{
+  display:inline-block;font-size:11px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:12px;
+}
+.section-title{
+  font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,52px);
+  font-weight:800;letter-spacing:-1.5px;color:var(--text);
+  line-height:1.1;
+}
+.section-title span{
+  background:linear-gradient(90deg,var(--indigo-light),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.section-line{
+  width:60px;height:3px;margin:16px auto 0;
+  background:linear-gradient(90deg,var(--indigo),var(--pink),var(--cyan));
+  border-radius:2px;
+}
+
+/* ===================== SKILLS ===================== */
+#skills{background:var(--bg2)}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.skill-item{margin-bottom:20px}
+.skill-header{display:flex;justify-content:space-between;margin-bottom:8px}
+.skill-name{font-size:13px;font-weight:500;color:var(--text)}
+.skill-pct{font-size:12px;color:var(--text3)}
+.skill-track{
+  height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;
+}
+.skill-bar{
+  height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,var(--indigo),var(--pink));
+  transition:width 1.2s cubic-bezier(0.16,1,0.3,1);
+  position:relative;overflow:hidden;
+}
+.skill-bar.filled::after{
+  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);
+  animation:shimmer-bar 0.8s ease forwards 1.2s;
+}
+@keyframes shimmer-bar{from{left:-60%}to{left:160%}}
+
+.chips-section{margin-top:48px}
+.chips-title{
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:700;
+  color:var(--text);margin-bottom:20px;
+}
+.chips-cloud{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  padding:7px 18px;border-radius:20px;
+  border:1px solid var(--border);
+  background:var(--card);
+  font-size:12px;font-weight:500;color:var(--text2);
+  transition:transform 0.25s,box-shadow 0.25s,border-color 0.25s,color 0.25s;
+  cursor:default;
+}
+.chip:hover{
+  transform:translateY(-4px);
+  border-color:var(--cyan);color:var(--cyan);
+  box-shadow:0 8px 24px rgba(6,182,212,0.15);
+}
+
+/* ===================== EXPERIENCE ===================== */
+.timeline{position:relative;padding-left:36px}
+.timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--indigo),var(--pink),var(--cyan));
+  border-radius:1px;
+}
+.tl-item{
+  position:relative;margin-bottom:48px;
+  opacity:0;transform:translateX(-30px);
+  transition:opacity 0.6s ease,transform 0.6s ease;
+}
+.tl-item.visible{opacity:1;transform:translateX(0)}
+.tl-dot{
+  position:absolute;left:-41px;top:6px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--pink);
+  box-shadow:0 0 0 3px rgba(236,72,153,0.2);
+}
+.tl-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px;
+  transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;
+}
+.tl-card:hover{
+  transform:translateX(6px);
+  border-color:rgba(79,70,229,0.4);
+  box-shadow:var(--glow-indigo);
+}
+.tl-meta{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.tl-company{
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--cyan);text-transform:uppercase;letter-spacing:1px;
+}
+.tl-date{
+  font-size:11px;color:var(--text3);
+  background:rgba(255,255,255,0.04);
+  padding:3px 10px;border-radius:10px;border:1px solid var(--border);
+}
+.tl-location{font-size:11px;color:var(--text3)}
+.tl-title{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:700;
+  color:var(--text);margin-bottom:8px;
+}
+.tl-desc{font-size:13px;color:var(--text2);margin-bottom:16px;font-style:italic}
+.tl-bullets{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.tl-bullets li{
+  font-size:12px;padding:4px 12px;border-radius:6px;
+  background:rgba(79,70,229,0.1);border:1px solid rgba(79,70,229,0.2);
+  color:var(--indigo-light);font-weight:500;
+}
+
+/* ===================== MARQUEE ===================== */
+.marquee-section{
+  overflow:hidden;padding:28px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--bg2);
+  position:relative;z-index:2;
+}
+.marquee-track{
+  display:flex;gap:48px;
+  animation:marquee-run 20s linear infinite;
+  width:max-content;
+}
+.marquee-item{
+  display:flex;align-items:center;gap:12px;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--text3);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;
+}
+.marquee-item::before{
+  content:'◆';color:var(--pink);font-size:8px;
+}
+@keyframes marquee-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ===================== PROJECTS ===================== */
+#projects{background:var(--bg2)}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.proj-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(30px);
+  transition:opacity 0.5s ease,transform 0.5s ease,box-shadow 0.3s,border-color 0.3s;
+}
+.proj-card.visible{opacity:1;transform:translateY(0)}
+.proj-card::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--indigo),var(--pink),var(--cyan));
+  transition:left 0.4s ease;
+}
+.proj-card:hover::before{left:0}
+.proj-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(79,70,229,0.3);
+  box-shadow:0 20px 40px rgba(0,0,0,0.4),var(--glow-indigo);
+}
+.proj-emoji{font-size:36px;margin-bottom:16px;display:block}
+.proj-name{
+  font-family:'Syne',sans-serif;font-size:17px;font-weight:700;
+  color:var(--text);margin-bottom:10px;
+}
+.proj-desc{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px}
+.proj-tags{display:flex;flex-wrap:wrap;gap:7px}
+.proj-tag{
+  font-size:11px;padding:3px 10px;border-radius:6px;
+  background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);
+  color:var(--cyan-light);font-weight:500;
+}
+
+/* ===================== EDUCATION & LANGUAGES ===================== */
+.edu-lang-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px}
+.edu-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px;margin-bottom:20px;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.5s,transform 0.5s;
+}
+.edu-card.visible{opacity:1;transform:translateY(0)}
+.edu-degree{
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:700;
+  color:var(--text);margin-bottom:6px;
+}
+.edu-institution{font-size:13px;color:var(--cyan);font-weight:500;margin-bottom:4px}
+.edu-meta{font-size:12px;color:var(--text3)}
+.lang-cards{display:flex;flex-direction:column;gap:14px}
+.lang-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  opacity:0;transform:translateX(20px);
+  transition:opacity 0.5s,transform 0.5s;
+}
+.lang-card.visible{opacity:1;transform:translateX(0)}
+.lang-name{
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);
+}
+.lang-level{font-size:11px;color:var(--text3)}
+.lang-badge{
+  padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.5px;
+}
+.lang-badge.native{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--amber)}
+.lang-badge.proficient{background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.25);color:var(--cyan)}
+
+/* ===================== CONTACT ===================== */
+#contact{background:var(--bg2)}
+.contact-inner{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center}
+.contact-cards{display:flex;flex-direction:column;gap:16px}
+.contact-card{
+  display:flex;align-items:center;gap:16px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px 22px;
+  transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;
+  opacity:0;transform:translateX(-30px);
+  transition:opacity 0.5s,transform 0.5s,box-shadow 0.3s;
+}
+.contact-card.visible{opacity:1;transform:translateX(0)}
+.contact-card:hover{
+  transform:translateX(8px);
+  border-color:rgba(79,70,229,0.4);
+  box-shadow:var(--glow-indigo);
+}
+.contact-icon{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.contact-icon.email{background:rgba(236,72,153,0.1)}
+.contact-icon.phone{background:rgba(6,182,212,0.1)}
+.contact-icon.location{background:rgba(245,158,11,0.1)}
+.contact-icon.status{background:rgba(79,70,229,0.1)}
+.contact-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.contact-value{font-size:14px;color:var(--text);font-weight:500}
+
+/* AVATAR RIPPLE */
+.avatar-ripple-wrap{
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.ripple-avatar{
+  width:140px;height:140px;border-radius:50%;z-index:2;
+  background:linear-gradient(135deg,var(--indigo),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:#fff;
+  position:relative;
+}
+.ripple{
+  position:absolute;border-radius:50%;border:1.5px solid rgba(79,70,229,0.4);
+  animation:ripple-out 2.5s ease-out infinite;
+}
+.ripple:nth-child(1){width:160px;height:160px;animation-delay:0s}
+.ripple:nth-child(2){width:200px;height:200px;animation-delay:0.6s}
+.ripple:nth-child(3){width:240px;height:240px;animation-delay:1.2s}
+@keyframes ripple-out{
+  0%{opacity:0.7;transform:scale(0.9)}
+  100%{opacity:0;transform:scale(1.2)}
+}
+
+/* ===================== FOOTER ===================== */
+footer{
+  text-align:center;padding:32px;
+  border-top:1px solid var(--border);
+  font-size:13px;color:var(--text3);
+  position:relative;z-index:2;
+}
+footer span{color:var(--pink)}
+
+/* ===================== SCROLL REVEAL ===================== */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:900px){
+  .hero-inner,.skills-grid,.edu-lang-grid,.contact-inner{grid-template-columns:1fr}
+  .hero-card-wrap{display:none}
+  .projects-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  nav{padding:0 5%}
+  .nav-links{gap:16px}
+  .nav-links a{font-size:11px}
+  section{padding:70px 5%}
+  .projects-grid{grid-template-columns:1fr}
+  .hero-stats{gap:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-initials">BN</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">Loading Portfolio</div>
+</div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">Bapi Naskar</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="availability-tag">Available for New Roles</div>
+      <h1 class="hero-name">Bapi<br>Naskar</h1>
+      <p class="hero-subtitle">Banking &amp; Analytics Professional</p>
+      <p class="hero-tagline">4+ years in banking operations, customer relationship management, and KYC/AML compliance — now pivoting into Business Analyst &amp; Data Analyst roles with hands-on skills in SQL, Power BI, and Excel.</p>
+      <div class="hero-ctas">
+        <a href="#contact" class="btn-primary">Get in Touch ↓</a>
+        <a href="#experience" class="btn-outline">View Experience →</a>
+      </div>
+    </div>
+    <div class="hero-card-wrap">
+      <div class="orb"></div>
+      <div class="hero-card">
+        <div style="position:relative;display:flex;align-items:center;justify-content:center">
+          <div class="spin-ring"></div>
+          <div class="hero-avatar">BN</div>
+        </div>
+        <div>
+          <div class="hero-card-name">Bapi Naskar</div>
+          <div class="hero-card-role">Analytics &amp; Banking</div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">4+</div>
+            <div class="stat-label">Years Exp.</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">3</div>
+            <div class="stat-label">Employers</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">5+</div>
+            <div class="stat-label">Certifications</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee-track">
+    <div class="marquee-item">IndusInd Bank</div>
+    <div class="marquee-item">YES Bank</div>
+    <div class="marquee-item">HDB Financial Services</div>
+    <div class="marquee-item">KYC &amp; AML Compliance</div>
+    <div class="marquee-item">Power BI</div>
+    <div class="marquee-item">SQL Analytics</div>
+    <div class="marquee-item">IRDAI Certified</div>
+    <div class="marquee-item">Tally ERP 9</div>
+    <div class="marquee-item">CASA Products</div>
+    <div class="marquee-item">CRM Management</div>
+    <div class="marquee-item">IndusInd Bank</div>
+    <div class="marquee-item">YES Bank</div>
+    <div class="marquee-item">HDB Financial Services</div>
+    <div class="marquee-item">KYC &amp; AML Compliance</div>
+    <div class="marquee-item">Power BI</div>
+    <div class="marquee-item">SQL Analytics</div>
+    <div class="marquee-item">IRDAI Certified</div>
+    <div class="marquee-item">Tally ERP 9</div>
+    <div class="marquee-item">CASA Products</div>
+    <div class="marquee-item">CRM Management</div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <div class="section-tag">What I Bring</div>
+    <h2 class="section-title">Skills &amp; <span>Expertise</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="reveal-left" style="transition-delay:0.1s">
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">MS Excel</span><span class="skill-pct">90%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="90"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">Power BI</span><span class="skill-pct">78%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="78"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">SQL</span><span class="skill-pct">72%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="72"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">CRM Systems</span><span class="skill-pct">88%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="88"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">Data Analysis</span><span class="skill-pct">75%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="75"></div></div>
+      </div>
+    </div>
+    <div class="reveal-right" style="transition-delay:0.2s">
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">KYC &amp; AML Compliance</span><span class="skill-pct">92%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="92"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">Customer Relationship Mgmt.</span><span class="skill-pct">90%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="90"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">Tally ERP 9</span><span class="skill-pct">80%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="80"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">MS Office Suite</span><span class="skill-pct">85%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="85"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span class="skill-name">Process Improvement</span><span class="skill-pct">80%</span></div>
+        <div class="skill-track"><div class="skill-bar" data-width="80"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips-section reveal" style="transition-delay:0.3s">
+    <div class="chips-title">Technology &amp; Domain Stack</div>
+    <div class="chips-cloud">
+      <span class="chip">MS Excel</span><span class="chip">Power BI</span><span class="chip">SQL</span>
+      <span class="chip">Python (Learning)</span><span class="chip">Tally ERP 9</span><span class="chip">CRM</span>
+      <span class="chip">MS Office</span><span class="chip">GST</span><span class="chip">NEFT/RTGS</span>
+      <span class="chip">KYC</span><span class="chip">AML</span><span class="chip">CASA Products</span>
+      <span class="chip">Loan Operations</span><span class="chip">Data Visualization</span>
+      <span class="chip">Insurance Advisory</span><span class="chip">Cash Management</span>
+      <span class="chip">IRDAI Certified</span><span class="chip">Customer Acquisition</span>
+      <span class="chip">MIS Reporting</span><span class="chip">Staff Training</span>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <div class="section-tag">Work History</div>
+    <h2 class="section-title">Professional <span>Experience</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,0.2)"></div>
+      <div class="tl-card">
+        <div class="tl-meta">
+          <span class="tl-company">IndusInd Bank</span>
+          <span class="tl-date">Sep 2025 – Jan 2026</span>
+          <span class="tl-location">📍 Kolkata</span>
+        </div>
+        <div class="tl-title">Associate Services Delivery Manager</div>
+        <div class="tl-desc">Leading private sector bank offering comprehensive financial services</div>
+        <ul class="tl-bullets">
+          <li>Banking Product Cross-selling</li>
+          <li>High-Value Cash Handling</li>
+          <li>Cheque Clearing Operations</li>
+          <li>Deposit &amp; Withdrawal Processing</li>
+          <li>NEFT / RTGS Processing</li>
+          <li>KYC &amp; AML Compliance</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--pink);box-shadow:0 0 0 3px rgba(236,72,153,0.2)"></div>
+      <div class="tl-card">
+        <div class="tl-meta">
+          <span class="tl-company">YES Bank</span>
+          <span class="tl-date">Aug 2024 – Sep 2025</span>
+          <span class="tl-location">📍 Kolkata</span>
+        </div>
+        <div class="tl-title">Senior Officer</div>
+        <div class="tl-desc">Financial institution providing a range of banking products and services</div>
+        <ul class="tl-bullets">
+          <li>Sales of Banking Products</li>
+          <li>Customer Acquisition &amp; Retention</li>
+          <li>Customer Relationship Management</li>
+          <li>Customer Service Excellence</li>
+          <li>KYC &amp; AML Compliance</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,0.2)"></div>
+      <div class="tl-card">
+        <div class="tl-meta">
+          <span class="tl-company">HDB Financial Services Ltd.</span>
+          <span class="tl-date">Apr 2022 – Jul 2024</span>
+          <span class="tl-location">📍 Kolkata</span>
+        </div>
+        <div class="tl-title">Senior Tele Caller Officer</div>
+        <div class="tl-desc">Leading finance company helping customers with affordable loan services</div>
+        <ul class="tl-bullets">
+          <li>Customer Service</li>
+          <li>Inbound &amp; Outbound Call Handling</li>
+          <li>Loan Collection</li>
+          <li>Data Analysis</li>
+          <li>Process Improvement</li>
+          <li>Staff Training</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <div class="section-tag">Key Initiatives</div>
+    <h2 class="section-title">Featured <span>Projects</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-grid">
+    <div class="proj-card">
+      <span class="proj-emoji">📊</span>
+      <div class="proj-name">Banking MIS Dashboard</div>
+      <div class="proj-desc">Designed and maintained MIS reports tracking daily transaction volumes, NEFT/RTGS flows, and CASA acquisition KPIs using Excel and Power BI for branch-level decision-making.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">MS Excel</span><span class="proj-tag">Power BI</span><span class="proj-tag">MIS Reporting</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-emoji">🏦</span>
+      <div class="proj-name">Loan Recovery Analytics</div>
+      <div class="proj-desc">Analysed delinquency trends and segmented customer portfolios by risk category at HDB Financial Services, supporting collections strategy and improving call-to-recovery rates.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Data Analysis</span><span class="proj-tag">Excel</span><span class="proj-tag">CRM</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-emoji">🔍</span>
+      <div class="proj-name">KYC/AML Compliance Tracker</div>
+      <div class="proj-desc">Built structured tracking sheets for KYC document verification and AML flag monitoring across customer accounts, streamlining audits and reducing compliance gaps.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">KYC</span><span class="proj-tag">AML</span><span class="proj-tag">Excel</span><span class="proj-tag">Process Design</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-emoji">🤝</span>
+      <div class="proj-name">Customer Retention Programme</div>
+      <div class="proj-desc">Developed personalised engagement workflows at YES Bank to reduce churn among high-value CASA customers, leveraging CRM data and targeted product recommendations.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">CRM</span><span class="proj-tag">Customer Analytics</span><span class="proj-tag">CASA</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-emoji">📈</span>
+      <div class="proj-name">Insurance Advisory Pipeline</div>
+      <div class="proj-desc">Leveraged IRDAI certification to cross-sell insurance products to banking clients, tracking policy conversions and renewal rates using structured Excel-based pipeline reports.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">IRDAI</span><span class="proj-tag">Cross-Selling</span><span class="proj-tag">Excel</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <span class="proj-emoji">🎓</span>
+      <div class="proj-name">Business Analyst Certification</div>
+      <div class="proj-desc">Currently pursuing a Business Analyst certification covering Excel advanced functions, Power BI dashboarding, SQL queries, and Python basics for data-driven business insights.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">SQL</span><span class="proj-tag">Power BI</span><span class="proj-tag">Python</span><span class="proj-tag">In Progress</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION & LANGUAGES -->
+<section id="education">
+  <div class="section-header reveal">
+    <div class="section-tag">Academic &amp; Linguistic</div>
+    <h2 class="section-title">Education &amp; <span>Languages</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="edu-lang-grid">
+    <div>
+      <div class="edu-card">
+        <div class="edu-degree">B.Com (Honours)</div>
+        <div class="edu-institution">Netaji Nagar Day College, Calcutta University</div>
+        <div class="edu-meta">Aug 2018 – Jun 2021 · Kolkata</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-degree">Higher Secondary (Class XII)</div>
+        <div class="edu-institution">Bansdroni Chakdah Vidyamandir</div>
+        <div class="edu-meta">Apr 2016 – May 2018 · Kolkata</div>
+      </div>
+      <div class="edu-card" style="border-color:rgba(245,158,11,0.25);background:rgba(245,158,11,0.04)">
+        <div class="edu-degree">Business Analyst Certification <span style="font-size:11px;color:var(--amber);background:rgba(245,158,11,0.15);padding:2px 8px;border-radius:6px;vertical-align:middle">In Progress</span></div>
+        <div class="edu-institution">Excel · Power BI · SQL · Python · Business Analysis</div>
+        <div class="edu-meta">Data visualization &amp; business trend interpretation</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-degree">IRDAI License &amp; Certification</div>
+        <div class="edu-institution">Insurance Regulatory and Development Authority of India</div>
+        <div class="edu-meta">Insurance advisory, product sales &amp; banking compliance</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-degree">Tally ERP 9 with GST Certification</div>
+        <div class="edu-institution">Accounts, GST &amp; Business Financial Records</div>
+        <div class="edu-meta">Expertise in managing financial records and GST filings</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:2px;margin-bottom:20px">Languages</div>
+      <div class="lang-cards">
+        <div class="lang-card">
+          <div>
+            <div class="lang-name">Bengali</div>
+            <div class="lang-level">Mother tongue</div>
+          </div>
+          <span class="lang-badge native">Native</span>
+        </div>
+        <div class="lang-card">
+          <div>
+            <div class="lang-name">Hindi</div>
+            <div class="lang-level">Working proficiency</div>
+          </div>
+          <span class="lang-badge proficient">Proficient</span>
+        </div>
+        <div class="lang-card">
+          <div>
+            <div class="lang-name">English</div>
+            <div class="lang-level">Professional proficiency</div>
+          </div>
+          <span class="lang-badge proficient">Proficient</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <div class="section-tag">Let's Connect</div>
+    <h2 class="section-title">Get In <span>Touch</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-inner">
+    <div class="contact-cards">
+      <div class="contact-card">
+        <div class="contact-icon email">📧</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">bapinaskar2512@gmail.com</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon phone">📱</div>
+        <div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-value">+91 7890221460</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon location">📍</div>
+        <div>
+          <div class="contact-label">Location</div>
+          <div class="contact-value">Kolkata, West Bengal, India</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon status">✅</div>
+        <div>
+          <div class="contact-label">Status</div>
+          <div class="contact-value">Open to BA, DA &amp; MIS Executive Roles</div>
+        </div>
+      </div>
+    </div>
+    <div class="avatar-ripple-wrap">
+      <div class="ripple"></div>
+      <div class="ripple"></div>
+      <div class="ripple"></div>
+      <div class="ripple-avatar">BN</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Crafted with ❤️ by <span>Bapi Naskar</span> · Banking &amp; Analytics Professional · Kolkata</p>
+</footer>
+
+<script>
+/* ========== LOADER ========== */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    document.getElementById('navbar').classList.add('visible');
+  },2200);
+});
+
+/* ========== CUSTOM CURSOR ========== */
+const dot=document.getElementById('cursor-dot');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button,.chip,.proj-card,.tl-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    ring.style.width='56px';ring.style.height='56px';
+    ring.style.borderColor='rgba(236,72,153,0.7)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    ring.style.width='36px';ring.style.height='36px';
+    ring.style.borderColor='rgba(6,182,212,0.6)';
+  });
+});
+
+/* ========== PARTICLES ========== */
+const canvas=document.getElementById('particle-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+const COLORS=['rgba(79,70,229,','rgba(236,72,153,','rgba(6,182,212,','rgba(245,158,11,'];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+function Particle(){
+  this.x=Math.random()*W;this.y=Math.random()*H;
+  this.vx=(Math.random()-0.5)*0.5;this.vy=(Math.random()-0.5)*0.5;
+  this.r=Math.random()*2+1;
+  this.color=COLORS[Math.floor(Math.random()*COLORS.length)];
+}
+for(let i=0;i<90;i++)particles.push(new Particle());
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color+'0.7)';ctx.fill();
+    for(let j=i+1;j<particles.length;j++){
+      const q=particles[j];
+      const d=Math.hypot(p.x-q.x,p.y-q.y);
+      if(d<130){
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+        ctx.strokeStyle=p.color+(0.12*(1-d/130))+')';
+        ctx.lineWidth=0.7;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ========== INTERSECTION OBSERVER ========== */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      /* Skill bars */
+      e.target.querySelectorAll && e.target.querySelectorAll('.skill-bar').forEach(bar=>{
+        const w=bar.getAttribute('data-width');
+        setTimeout(()=>{bar.style.width=w+'%';bar.classList.add('filled')},100);
+      });
+    }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.tl-item,.proj-card,.edu-card,.lang-card,.contact-card').forEach(el=>io.observe(el));
+/* Also observe skills section for bars */
+document.querySelectorAll('#skills .reveal-left,#skills .reveal-right').forEach(el=>io.observe(el));
+/* Direct skill section observe */
+const skillSection=document.getElementById('skills');
+if(skillSection){
+  const skillIO=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){
+      document.querySelectorAll('.skill-bar').forEach(bar=>{
+        const w=bar.getAttribute('data-width');
+        setTimeout(()=>{bar.style.width=w+'%';bar.classList.add('filled')},300);
+      });
+      skillIO.disconnect();
+    }
+  },{threshold:0.1});
+  skillIO.observe(skillSection);
+}
+</script>
+</body>
+</html>
